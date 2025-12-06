@@ -1,0 +1,100 @@
+{% extends "playground_base.html" %}
+
+{% block other %}<a class="nav-link switch-btn" href="{{ url_for('posit_play') }}">Posit Playground</a>{% endblock %}
+
+{% block play %}
+<div class="hdr-div"><h3 id="playground" class="header">Floating Point</h3></div>
+
+<form class="format" action="{{ url_for('float_play') }}" method="POST">
+    <table class="mem-table">
+        <tr>
+            {% for i, b in bits %}
+                {% if i == 0 %}
+                    <td class="sign-bit">
+                        <label class="bit-label">
+                            {% if b %}
+                                <input type="checkbox" name="bit-{{ i }}" checked>
+                            {% else %}
+                                <input type="checkbox" name="bit-{{ i }}">
+                            {% endif %}
+                            <span class="checkmark">0</span>
+                        </label>
+                    </td>
+                {% elif i < 6 %}
+                    <td class="exp-bit">
+                        <label class="bit-label">
+                            {% if b %}
+                                <input type="checkbox" name="bit-{{ i }}" checked>
+                            {% else %}
+                                <input type="checkbox" name="bit-{{ i }}">
+                            {% endif %}
+                            <span class="checkmark">0</span>
+                        </label>
+                    </td>
+                {% else %}
+                    <td class="frac-bit">
+                        <label class="bit-label">
+                            {% if b %}
+                                <input type="checkbox" name="bit-{{ i }}" checked>
+                            {% else %}
+                                <input type="checkbox" name="bit-{{ i }}">
+                            {% endif %}
+                            <span class="checkmark">0</span>
+                        </label>
+                    </td>
+                {% endif %}
+            {% endfor %}
+        </tr>
+        <tr>
+            {% for i in range(16) %}
+                {% if i == 0 %}
+                    <td class="sign-bit">Sign</td>
+                {% elif i < 6 %}
+                    <td class="exp-bit">Exp</td>
+                {% else %}
+                    <td class="frac-bit">Frac</td>
+                {% endif %}
+            {% endfor %}
+        </tr>
+    </table>
+    <button class="submit-btn" type="submit" name="interpret">Interpret</button>
+</form>
+
+{% if nan %}
+    <p>This number is NaN (not a number): all exponent bits are set and the fraction bits are not all zero.</p>
+{% elif infinity %}
+    <p>This number is {{ sign }}&infin;: all exponent bits are set and the fraction bits are all zero.</p>
+{% elif zero %}
+    <p>This number is {{ sign }}0: all bits except the sign bit are zero.</p>
+{% elif subnormal %}
+    <ul>
+        <li>Sign : {{ sign }}</li>
+        <li>Exponent : -14 (subnormal)</li>
+        <li>Fraction : {{ frac }} (less than one because the number is subnormal)</li>
+    </ul>
+    <p>This number is {{ number }}: it is a subnormal because all of the exponent bits are zero and the fraction bits are not all zero.</p>
+{% else %}
+    <ul>
+        <li>Sign : {{ sign }}</li>
+        <li>Exponent : {{ exp }}</li>
+        <li>Fraction : {{ frac }}</li>
+    </ul>
+    <p>This number is {{ sign }}{{ frac }}&Cross;2<sup>{{ exp }}</sup> = {{ number }}</p>
+{% endif %}
+{% endblock %}
+
+{% block howto %}
+<div class="hdr-div">
+<ul style="width: 60%;">
+    <li>Click the boxes to change each bit, and click interpret to give information on the resulting floating point.</li>
+    <li>Every floating point has one sign bit at the start, five exponent bits after, and the remaining ten bits are fraction bits.</li>
+    <li>Recall that a floating point number is normally expressed as (-1)<sup>sign</sup>&Cross;frac&Cross;2<sup>exp</sup>.</li>
+    <li>The sign bit determines whether the float is positive or negative. If the sign bit is 1, the float is negative, and if the sign bit is 0 the float is positive.</li>
+    <li>The exponent bits determine the exponent (also called the binade) of the floating point. The exponent is always going to be the binary number it stores minus 15 to be able to store negative numbers.</li>
+    <li>The fractional bits determine the fractional part of the floating point, and is found by taking the binary number stored in the fractional bits,
+    dividing by 2<sup>10</sup> (1 for each fractional bit) and adding 1.</li>
+    <li>A special case occurs when ALL of the exponent bits are set: if the fraction bits are all 0, the number is &PlusMinus;&infin; depending on the sign bit, or if there is a set fraction bit, the number is NaN (not a number).</li>
+    <li>A special case occurs when NONE of the exponent bits are set: instead of the exponent being -15, it is -14 and 1 does not get added to the fraction.</li>
+</p>
+</div>
+{% endblock %}

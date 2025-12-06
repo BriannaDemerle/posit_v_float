@@ -1,0 +1,95 @@
+{% extends "posit_v_float_base.html" %}
+<!doctype html>
+{% block yap %}
+
+<div class="hdr-div"><h3 id="intro" class="header">Intro</h3></div>
+
+<div class="hdr-div"><p style="width: 80%;">
+    &emsp;Numbers are one of the most important data types in computers,
+    used to store anything from how long a webpage was loading to
+    the cryptographic algorithms that keep the internet safe.
+    Integers are pretty easy to store, the computer can effectively
+    write down the digits to hold integers in its memory.
+    Real numbers like 5.0, 6.3, &pi;, or &Sqrt;5, don't have the
+    ability to be written down easily for a computer, it can't just
+    write down all the digits if you want to be exact, so we need to store them differently!
+</p></div>
+
+<div class="hdr-div"><h3 id="float" class="header">What is a Floating Point</h3></div>
+
+<div class="hdr-div"><p style="width: 80%;">
+    &emsp;Nowadays, computers store real numbers in the floating point format, 
+    which is effectively an extended version of scientific notation.
+    Almost every programming language from Python, to C, to Haskell have floating points (usually called floats),
+    and they all follow the same standard: the <a href="#ref-ieee754">Standard for Floating-Point Arithmetic</a>.
+    The main ideas are that numbers are stored in 3 parts: the sign bit, the exponent bits, and the fraction bits.
+    Generally, the sign bit says if the float is positive or negative. A 1 means negative, and 0 means positive.
+    The exponent bits, when read as a binary integer and subtract 15, is the exponent (2<sup>x-15</sup>) of the float.
+    The fraction bits, also when read as a binary integer, divided by 2<sup>10</sup> for 10 fraction bits, and add 1 give you the fractional part of the float.
+    In general, a float is (-1)<sup>sign</sup>&Cross;fraction&Cross;2<sup>exponent</sup>. There are a couple special cases though.
+    If all of the exponent bits are 0, the float is "subnormal" which means that the number is so small that the decimal accuracy is less than normal.
+    When a float is subnormal, the exponent is -14 instead of -15 as would be expected, and 1 is not added to the fraction.
+    This is to account for numbers smaller than the typical range that the format would otherwise provide,
+    and also to allow a more consistent representation for 0s.
+    If all of the exponent bits are set, then if the fraction would be 1, the number is &PlusMinus;&infin; depending on the sign bit.
+    If the fraction would not be 1, the the number is NaN, meaning "not a number".
+</p></div>
+
+<div class="hdr-div"><h3 id="posit" class="header">What is a Posit</h3></div>
+
+<div class="hdr-div"><p style="width: 80%;">
+    &emsp;In 2017, a new format for real numbers was introduced called <a href="#ref-posit">posit</a>.
+    Posits make an interesting decision on how the number is built, namely the "regime".
+    A posit is broken up into the sign bit, the regime bits, the exponent bits, and the fraction bits.
+    The special thing about posits is that the regime, exponent, and fraction bits are variable in that they can move and change length.
+    The sign bit is effectively the same as the float's sign bit, only difference is that if the sign bit is 1,
+    the bits after are interpreted as the "two's compliment",
+    effectively interpreting the rest of the bits as a binary integer, flipping each bit, adding 1, and reading the bits from the new number.
+    The regime bits are the bits after the sign bit that are all the same, and the first differing bit.
+    For example, in a posit with the bits 0111100101001000, the regime bits are the first 5 bits after the sign bit: 11110.
+    The regime is a posit's way of representing really large and really small numbers.
+    The factor in which the regime scales by is dependent on the number of like bits in a row, the number of exponent bits, and if the like bits are 1s or 0s.
+    The useed is defined as 2<sup>2<sup>es</sup></sup> where es is the number of exponent bits,
+    k is defined as the number of like regime bits in a row minus one if the like bits are 1s, or 1 minus the number of like regime bits in a row if they are 0s.
+    Overall, the factor that the regime gives is useed<sup>k</sup> = (2<sup>2<sup>es</sup></sup>)<sup>k</sup> = 2<sup>k&Cross;2<sup>es</sup></sup>.
+    The exponent bits are read as an binary integer, with nothing more and provide a scale factor of 2<sup>exponent</sup>.
+    If the regime takes up the whole posit like in 0111111111111110, then the exponent defaults to 0.
+    The fraction bits work very similarly as in floating point, where the fraction is read as an integer and 1 is added to it. If there are no fraction bits left, then it defaults to 1.
+    There are two special cases: if all bits are 0, then the number is 0, and if the sign bit is 1 and all other bits are 0, then the number is &infin;. 
+</p></div>
+
+<div class="hdr-div"><h3 id="compare" class="header">Comparison</h3></div>
+
+<div class="hdr-div"><p style="width: 80%;">
+    &emsp;One of the most useful things that floats give to a programmer is the ability to forget about the size of the number.
+    A benefit of scientific notation is that the number of significant figures, or accurate decimals, is always the same
+    given the same number of digits in the fraction. Floating points, as they store numbers in scientific notation, always have the same decimal accuracy,
+    so arithmetic operations will always preserve most accuracy outside of extreme examples such as subtracting two very similar large numbers.
+    Posits, on the other hand, have more accuracy for numbers close in magnitude to one, and falls off for very large and very small numbers.
+    For many calculations including very small and very large numbers, common in physics applications, accuracy is sacrificed.
+    <br>&emsp;Posits do have impressive capabilities in <a href="#ref-nn">artificial intelligence neural networks</a>.
+    For one, posits are more precise than floats of their size for numbers close to 1, which makes them very efficient at calculations often done in neural networks.
+    Additionally, posits have a very cheap and fairly accurate method of approximating the logistic function <span style="white-space: nowrap;">1/(1+e<sup>-x</sup>)</span>, just by flipping the first bit and shifting the bits over by 2, which for neural networks that require as much power and time efficiency as possible, is very valuable.
+    In comparison, floating points have to actually perform the operations with no tricks, doing an exponential function and a division, both operations being relatively slow.
+    <br>&emsp;However, another downside of posits is that they, unlike floating point, don't have the ability to check for errors or meaningless values.
+    Floating point numbers have behaviors called overflow and underflow, where if a number gets too large or too small in magnitude to represent, the number "overflows" to &PlusMinus;&infin; or "underflows" to &PlusMinus;0.
+    If you try to square a number half of the maximum representible value, floating points will overflow to &infin;, or if you square the next number up from 0, it would overflow +0.
+    Posits on the other hand, just round back to the nearest non-zero non-infinity value. So squaring the maximum possible value will go right back to the maximum value, and squaring the minimum value will go right back to the minimum value.
+    The benefit of overflow and underflow is that its easy to check for. Seeing that a result yielded &infin; tells you that it went wrong, and that infinity propagates through calculations, as most operations with infinity are still infinity.
+    Similarly, underflow to zero can be checked for, and even more, is that you can check from which direction the number underflowed to as floating point has +0 and -0.
+    Posits, however, silently fail, and can't be checked for as any calculation might have been rounded, often poisoning the calculation.
+    A similar problem occurs with posit's lack of NaN values, as floating points have an explicit representation of an error that may occur when calculating &Sqrt;-1, 0/0, or the natural logarithm of -1.
+    Posits instead opt into raising an error instead of being in an error state, which means the programmer will have to catch the error or let the program crash.
+    <br>&emsp;Overall, both have undeniable benefits, and while posits might have more bad qualities than good, they can certainly be an invaluable resource to an experienced programmer,
+    and can be even more beneficial with specialized hardware for posits as most computers have with floats.
+
+</p></div>
+
+<div class="hdr-div"><h3 id="references" class="header">References</h3></div>
+
+<div class="hdr-div"><ol style="width: 80%;">
+    <li id="ref-posit">Gustafson, J.L, and I Yonemoto. Beating Floating Point at Its Own Game: Posit Arithmetic. pp. 71-86.</li>
+    <li id="ref-posit">IEEE Standard for Floating-Point Arithmetic. 22 July 2019, <a href="https://doi.org/10.1109/IEEESTD.2019.8766229">https://doi.org/10.1109/IEEESTD.2019.8766229</a>.</li>
+    <li id="ref-nn">Raposo, Gonçalo, et al. “Positnn: Training Deep Neural Networks with Mixed Low-Precision Posit.” ICASSP 2021 - 2021 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP), 2021, pp. 7908-12, <a href="https://doi.org/10.1109/ICASSP39728.2021.9413919">https://doi.org/10.1109/ICASSP39728.2021.9413919</a>.</li>
+</ol></div>
+{% endblock %}

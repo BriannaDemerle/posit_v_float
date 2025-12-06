@@ -1,0 +1,202 @@
+body, html {
+    height: max-content;
+    background-color: #301850 !important;
+}
+
+code {
+    color: #ffddff !important;
+    background-color: darkmagenta;
+    padding-top: 0.1em;
+    padding-bottom: 0.1em;
+    padding-left: 0.3em;
+    padding-right: 0.3em;
+    border-radius: 0.5em;
+}
+
+.yap-panel {
+    padding: 1%;
+    margin: 0%;
+    background-color: #301850;
+    color: aliceblue;
+}
+
+#nav-panel {
+    position: fixed;
+    width: calc(100%/6);
+    padding: 2%;
+    margin: 0;
+    background-color: #201040;
+    color: aliceblue;
+}
+
+#nav-panel-play {
+    position: fixed;
+    width: calc(100%/6);
+    padding: 2%;
+    margin: 0;
+    background-color: #201040;
+    color: aliceblue;
+}
+
+.nav-link {
+    color: aliceblue !important;
+    width: 80%;
+    text-align: center;
+    margin: 5px;
+}
+
+
+.header-btn {
+    background-color: #401050 !important;
+}
+
+.header-btn:active, .header-btn:hover {
+    background-color: #d040df !important;
+}
+
+.switch-btn {
+    background-color: #202080 !important;
+    margin-bottom: 3px;
+}
+
+.switch-btn:active, .switch-btn:hover {
+    background-color: #8060f0 !important;
+}
+
+.reference-btn {
+    background-color: #502040 !important;
+}
+
+.reference-btn:active, .reference-btn:hover {
+    background-color: #f040bf !important;
+}
+
+h1 {
+    color: #ffddff !important;
+    background-color: #603080;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2%;
+    margin: 0 !important;
+    width: 100%;
+}
+
+.hdr-div {
+    width: 100%;
+    display: flex;
+    justify-items: center;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+    padding: 0;
+    margin: 0;
+}
+
+.header {
+    color: #ffddff;
+    background-color: #603080;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2%;
+    margin: 2em;
+    width: 100%;
+}
+
+hr {
+    margin: 2em;
+}
+
+.mem {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.mem-table {
+    table-layout: fixed;
+    padding: 0;
+    margin-left: 10%;
+    margin-right: 10%;
+    width: 80%;
+    border: #603080 4px solid;
+}
+
+td, tr {
+    text-align: center;
+    border: #603080 4px solid !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.format {
+    width: 100%;
+    display: flex;
+    align-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+}
+
+.bit {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+.bit-label {
+    display: flex;
+    justify-content: center;
+    justify-items: center;
+    cursor: pointer;
+    font-size: 22px;
+}
+
+.bit-label input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkmark {
+    height: 50px;
+    width: 100%;
+    background-color: #9050bf;
+    display: flex;
+    justify-content: center;
+    justify-items: center;
+}
+
+.bit-label:hover input ~ .checkmark {
+background-color: #e0a0ff;
+}
+
+.bit-label input:checked ~ .checkmark {
+    background-color: #e0a0ff;
+}
+
+.sign-bit {
+    background-color: #904060;
+}
+
+.reg-bit {
+    background-color: #a04080;
+}
+
+.exp-bit {
+    background-color: #9040a0;
+}
+
+.frac-bit {
+    background-color: #2040c0;
+}
+
+.submit-btn {
+    margin: 8px;
+}

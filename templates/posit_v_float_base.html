@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+   <title>Posits vs. Floats</title>
+   <link rel="stylesheet" type="text/css" href="{{ url_for('static',filename='posit_v_float.css') }}">
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+
+<body>
+
+<div style="margin: 0;">
+   <nav id="nav-panel" class="h-100 align-items-stretch">
+      <nav class="nav nav-pills d-flex align-items-center justify-content-center" style="flex-direction: column;">
+         <a class="nav-link switch-btn" href="{{ url_for('float_play') }}">Float Playground</a>
+         <a class="nav-link switch-btn" href="{{ url_for('posit_play') }}">Posit Playground</a>
+         <hr>
+         <a class="nav-link header-btn" href="#intro">Intro</a>
+         <a class="nav-link header-btn" href="#float">Floating Point</a>
+         <a class="nav-link header-btn" href="#posit">Posit</a>
+         <a class="nav-link header-btn" href="#compare">Comparison</a>
+         <hr>
+         <a class="nav-link reference-btn" href="#references">References</a>
+      </nav>
+   </nav>
+</div>
+
+
+<div class="row" style="margin: 0; padding: 0;">
+   <div class="col-2" style="margin: 0; padding: 0;">
+   </div>
+
+   <div class="col-10" style="margin: 0; padding: 0;">
+      <h1>Posits vs. Floats</h1>
+      <div data-bs-spy="scroll" data-bs-target="#nav-panel" data-bs-smooth-scroll="true" class="scrollspy yap-panel" tabindex="0">
+         {% block yap %}{% endblock %}
+      </div>
+   </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+   <title>Playground</title>
+   <link rel="stylesheet" type="text/css" href="{{ url_for('static',filename='posit_v_float.css') }}">
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+<body>
+
+<div style="margin: 0;">
+   <nav id="nav-panel-play" class="h-100 align-items-stretch">
+      <nav class="nav nav-pills d-flex align-items-center justify-content-center" style="flex-direction: column;">
+         <a class="nav-link switch-btn" href="{{ url_for('posits_v_floats') }}">Information Section</a>
+         {% block other %}{% endblock %}
+         <hr>
+         <a class="nav-link header-btn" href="#playground">Playground</a>
+         <a class="nav-link header-btn" href="#how-to">How To</a>
+      </nav>
+   </nav>
+</div>
+
+<div class="row" style="margin: 0; padding: 0;">
+    <div class="col-2" style="margin: 0; padding: 0;">
+    </div>
+
+    <div class="col-10" style="margin: 0; padding: 0;">
+        <h1>Playground</h1>
+        <div data-bs-spy="scroll" data-bs-target="#nav-panel-play" data-bs-smooth-scroll="true" class="scrollspy yap-panel" tabindex="0">
+            {% block play %}{% endblock %}
+            <div class="hdr-div"><h3 id="how-to" class="header">How To</h3></div>
+            {% block howto %}{% endblock %}
+        </div>
+    </div>
+</div>
+
+</body>
+
+<script>
+   const CHECKBOX_SPANS = Array.from(document.getElementsByClassName("bit-label")).map((element) => element.getElementsByTagName("span")[0]);
+   const CHECKBOXES = Array.from(document.getElementsByClassName("bit-label")).map((element) => element.getElementsByTagName("input")[0]);
+   
+
+
+   CHECKBOXES.forEach((e, index, _) => {
+      if(e.checked) {
+         CHECKBOX_SPANS[index].innerHTML = 1;
+      } else {
+         CHECKBOX_SPANS[index].innerHTML = 0;
+      }
+
+      e.addEventListener("input", () => {
+         if(e.checked) {
+            CHECKBOX_SPANS[index].innerHTML = 1;
+         } else {
+            CHECKBOX_SPANS[index].innerHTML = 0;
+         }
+      });
+   });
+
+</script>
+
+</html>

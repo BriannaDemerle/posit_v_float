@@ -1,0 +1,117 @@
+{% extends "playground_base.html" %}
+
+{% block other %}<a class="nav-link switch-btn" href="{{ url_for('float_play') }}">Float Playground</a>{% endblock %}
+
+{% block play %}
+<div class="hdr-div"><h3 id="playground" class="header">Posit</h3></div>
+
+<form class="format" action="{{ url_for('posit_play') }}" method="POST">
+    <table class="mem-table">
+        <tr>
+            {% for i, b, type in bits %}
+                {% if type == 0 %}
+                    <td class="sign-bit">
+                        <label class="bit-label">
+                            {% if b %}
+                                <input type="checkbox" name="bit-{{ i }}" checked>
+                            {% else %}
+                                <input type="checkbox" name="bit-{{ i }}">
+                            {% endif %}
+                            <span class="checkmark">0</span>
+                        </label>
+                    </td>
+                {% elif type == 1 %}
+                    <td class="reg-bit">
+                        <label class="bit-label">
+                            {% if b %}
+                                <input type="checkbox" name="bit-{{ i }}" checked>
+                            {% else %}
+                                <input type="checkbox" name="bit-{{ i }}">
+                            {% endif %}
+                            <span class="checkmark">0</span>
+                        </label>
+                    </td>
+                {% elif type == 2 %}
+                    <td class="exp-bit">
+                        <label class="bit-label">
+                            {% if b %}
+                                <input type="checkbox" name="bit-{{ i }}" checked>
+                            {% else %}
+                                <input type="checkbox" name="bit-{{ i }}">
+                            {% endif %}
+                            <span class="checkmark">0</span>
+                        </label>
+                    </td>
+                {% else %}
+                    <td class="frac-bit">
+                        <label class="bit-label">
+                            {% if b %}
+                                <input type="checkbox" name="bit-{{ i }}" checked>
+                            {% else %}
+                                <input type="checkbox" name="bit-{{ i }}">
+                            {% endif %}
+                            <span class="checkmark">0</span>
+                        </label>
+                    </td>
+                {% endif %}
+            {% endfor %}
+        </tr>
+        <tr>
+            {% for _, _, type in bits %}
+                {% if type == 0 %}
+                    <td class="sign-bit">Sign</td>
+                {% elif type == 1 %}
+                    <td class="reg-bit">Reg</td>
+                {% elif type == 2 %}
+                    <td class="exp-bit">Exp</td>
+                {% else %}
+                    <td class="frac-bit">Frac</td>
+                {% endif %}
+            {% endfor %}
+        </tr>
+    </table>
+    <button class="submit-btn" type="submit" name="interpret">Interpret</button>
+</form>
+
+{% if infinity %}
+    <p>This number is &infin;: the sign bit is 1 and all other bits are zero.</p>
+{% elif zero %}
+    <p>This number is 0: all bits are zero.</p>
+{% else %}
+    <ul>
+        <li>Sign : {{ sign }}</li>
+        <li>Regime : {{ reg }}</li>
+        <li>Exponent : {{ exp }}</li>
+        <li>Fraction : {{ frac }}</li>
+    </ul>
+    <p>This number is {{ sign }}{{ frac }}&Cross;4<sup>{{ reg }}</sup>&Cross;2<sup>{{ exp }}</sup> = {{ number }}</p>
+{% endif %}
+{% endblock %}
+
+{% block howto %}
+<div class="hdr-div">
+<ul style="width: 60%;">
+    <li>Click the boxes to change each bit, and click interpret to give information on the resulting posit.</li>
+    <li>Every posit has one sign bit at the start, a variable number of regime bits after, the first bit after if any, is the exponent bit, and the remaining, if any, bits are the fraction bits.</li>
+    <li>A 16-bit posit is generally expressed as (-1)<sup>sign</sup>&Cross;frac&Cross;4<sup>k</sup>&Cross;2<sup>exp</sup> where k is the constant determined by the regime.</li>
+    <li>
+        The sign bit generally determines whether the posit is positive or negative. If the sign bit is 1, the posit is negative or infinity, and if the sign bit is 0 the float is positive or zero.
+        If the sign bit is 1, then the rest of the bits should be replaced by the two's compliment.
+        Two's compliment is a little complicated, but getting the two's compliment of the bit string 11010100 is flipping each bit (00101011) and adding 1 to it as if the bit string were a binary integer (00101100).
+    </li>
+    <li>
+        The regime bits determine k, the exponent on top of 4 in the case of a 16-bit posit, in order to obtain very large and very small numbers. The regime bits are all of the bits in a row that are the same after the sign bit, but also including the differing bit.
+        If the posit after the sign bit looks like 1110110101..., the regime bits are the first 4 bits after the sign bit: 1110.
+        The constant k is the number of equal bits in a row minus one if the first bit after the sign bit is a 1, and the negative of the the number of equal bits in a row if the first bit after the sign bit is a 0.
+        If the posit's regime fills the entire rest of the posit, the exponent and fraction are set to zero and one respectively.
+    </li>
+    <li>The exponent bits determine the exponent of the posit. In a 16-bit posit the exponent is always going to be 1 or 0. If there are no exponent bits, the exponent defaults to 0.</li>
+    <li>
+        The fractional bits determine the fractional part of the posit, and is found by taking the binary number stored in the fractional bits,
+        dividing by 2<sup>f</sup> where f is the number of fractional bits, and adding 1. If there are no fractional bits, the fraction is 1.</li>
+    <li>
+        If every bit after the sign bit is 0, then the number is 0 if the sign bit is 0 and &infin; if the sign bit is 1.
+    </li>
+</p>
+</div>
+{% endblock %}
